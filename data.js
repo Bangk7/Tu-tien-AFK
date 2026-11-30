@@ -1,6 +1,6 @@
 /* ============================================
    data.js - Dữ liệu game
-   Giai đoạn 2: Nạp 11 cảnh giới từ wiki
+   Giai đoạn 4: Thêm danh sách vật phẩm
    ============================================ */
 
 'use strict';
@@ -19,5 +19,12 @@ const GAME_DATA = {
     { id: 8, ten: "Độ Kiếp", soTang: 3, hanhTrang: 700, tyLeDotPha: 0.08 },
     { id: 9, ten: "Chân Tiên", soTang: 3, hanhTrang: 800, tyLeDotPha: 0.06 },
     { id: 10, ten: "Kim Tiên", soTang: 3, hanhTrang: 900, tyLeDotPha: 0.00 }
+  ],
+  // Danh sách vật phẩm có thể rơi
+  vatPham: [
+    { id: "linh_thao_1", ten: "Thanh Linh Thảo", loai: "Linh thảo" },
+    { id: "linh_thao_2", ten: "Huyết Tinh Thảo", loai: "Linh thảo" },
+    { id: "khoang_thach_1", ten: "Huyền Thiết", loai: "Khoáng thạch" },
+    { id: "khoang_thach_2", ten: "Tinh Ngọc", loai: "Khoáng thạch" }
   ]
 };
