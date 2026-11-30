@@ -1,28 +1,29 @@
 /* ============================================
-   game.js - Logic chính (BẢN SỬA LỖI)
-   Giai đoạn 2: Tu luyện, Đột phá & Cập nhật UI
-   Có cơ chế bắt lỗi hiển thị ra màn hình
+   game.js - Logic chính
+   Giai đoạn 3: Thêm Lưu/Tải & Offline Idle
    ============================================ */
 
 'use strict';
 
 (function () {
   try {
-    // ============ KIỂM TRA DỮ LIỆU ============
     if (typeof GAME_DATA === 'undefined' || !GAME_DATA.realms) {
-      throw new Error("Không tìm thấy GAME_DATA. Hãy kiểm tra file data.js đã lưu đúng chưa.");
+      throw new Error("Không tìm thấy GAME_DATA. Hãy kiểm tra file data.js.");
     }
 
     // ============ TRẠNG THÁI GAME ============
     const state = {
-      realmIndex: 0, // Bắt đầu ở Luyện Khí
-      tang: 1,       // Bắt đầu ở Tầng 1
-      tuVi: 0,       // Tu vi hiện tại
-      linhThach: 0,  // Tạm thời để 0
-      danDuoc: 0     // Tạm thời để 0
+      realmIndex: 0,
+      tang: 1,
+      tuVi: 0,
+      linhThach: 0,
+      danDuoc: 0,
+      lastSaveTime: Date.now() // Mốc thời gian lưu cuối cùng
     };
 
-    // ============ LẤY CÁC PHẦN TỬ DOM ============
+    const SAVE_KEY = 'nguoi_luoi_tu_tien_save_v1';
+
+    // ============ LẤY DOM ============
     const dom = {
       realmName: document.getElementById('realm-name'),
       realmTang: document.getElementById('realm-tang'),
@@ -33,13 +34,13 @@
       btnTuLuyen: document.getElementById('btn-tu-luyen'),
       btnDotPha: document.getElementById('btn-dot-pha'),
       hint: document.getElementById('hint'),
-      hanhTrangInfo: document.getElementById('hanh-trang-info')
+      hanhTrangInfo: document.getElementById('hanh-trang-info'),
+      // Popup Offline
+      popup: document.getElementById('offline-popup'),
+      popupText: document.getElementById('offline-text'),
+      popupTuVi: document.getElementById('offline-tuvi'),
+      btnClosePopup: document.getElementById('btn-close-popup')
     };
-
-    // Kiểm tra các phần tử DOM quan trọng có tồn tại không
-    if (!dom.btnTuLuyen || !dom.tuViText || !dom.tuViFill) {
-      throw new Error("Không tìm thấy phần tử HTML. Hãy kiểm tra file index.html có đúng ID không.");
-    }
 
     // ============ HÀM TÍNH TOÁN ============
     function getTuViYeuCau() {
@@ -73,61 +74,119 @@
       }
     }
 
-    // ============ HÀM XỬ LÝ ============
-    function tuLuyen() {
-      try {
-        const luongTuVi = Math.floor(Math.random() * 11) + 10;
-        state.tuVi += luongTuVi;
-        dom.hint.textContent = "+" + luongTuVi + " tu vi";
-        dom.hint.style.color = "#8a8aa0"; // Reset màu về xám
-        capNhatUI();
-      } catch (e) {
-        dom.hint.textContent = "Lỗi tu luyện: " + e.message;
-        dom.hint.style.color = "#ff6b6b";
+    // ============ HÀM LƯU / TẢI GAME ============
+    function saveGame() {
+      state.lastSaveTime = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          // Ghi đè state cũ bằng state đã lưu
+          state.realmIndex = parsed.realmIndex || 0;
+          state.tang = parsed.tang || 1;
+          state.tuVi = parsed.tuVi || 0;
+          state.linhThach = parsed.linhThach || 0;
+          state.danDuoc = parsed.danDuoc || 0;
+          state.lastSaveTime = parsed.lastSaveTime || Date.now();
+        } catch (e) {
+          console.error("Lỗi đọc file save, tạo mới.", e);
+        }
       }
     }
 
+    // ============ HÀM TÍNH TU VI OFFLINE ============
+    function tinhTuViOffline() {
+      const now = Date.now();
+      const diffMs = now - state.lastSaveTime;
+      const diffSec = Math.floor(diffMs / 1000);
+
+      if (diffSec < 10) return; // Dưới 10 giây thì bỏ qua
+
+      // Giới hạn tối đa 8 tiếng (8 * 3600 giây)
+      const MAX_SEC = 8 * 3600; 
+      const actualSec = Math.min(diffSec, MAX_SEC);
+
+      // Tốc độ: 1 tu vi / giây
+      const offlineTuVi = actualSec * 1;
+      
+      if (offlineTuVi > 0) {
+        state.tuVi += offlineTuVi;
+        
+        // Hiển thị Popup
+        const phut = Math.floor(actualSec / 60);
+        dom.popupText.textContent = "Bạn đã nhập định " + phut + " phút.";
+        dom.popupTuVi.textContent = offlineTuVi.toLocaleString('vi-VN');
+        dom.popup.style.display = 'flex';
+      }
+      
+      state.lastSaveTime = now;
+      saveGame(); // Lưu lại ngay sau khi tính
+    }
+
+    // ============ HÀM XỬ LÝ CHÍNH ============
+    function tuLuyen() {
+      const luongTuVi = Math.floor(Math.random() * 11) + 10;
+      state.tuVi += luongTuVi;
+      dom.hint.textContent = "+" + luongTuVi + " tu vi";
+      dom.hint.style.color = "#8a8aa0";
+      capNhatUI();
+    }
+
     function dotPha() {
-      try {
-        const yeuCau = getTuViYeuCau();
-        if (state.tuVi < yeuCau) return;
+      const yeuCau = getTuViYeuCau();
+      if (state.tuVi < yeuCau) return;
 
-        const realm = GAME_DATA.realms[state.realmIndex];
+      const realm = GAME_DATA.realms[state.realmIndex];
 
-        if (state.realmIndex === GAME_DATA.realms.length - 1 && state.tang === realm.soTang) {
-          dom.hint.textContent = "Đã đạt cảnh giới tối đa!";
-          return;
-        }
+      if (state.realmIndex === GAME_DATA.realms.length - 1 && state.tang === realm.soTang) {
+        dom.hint.textContent = "Đã đạt cảnh giới tối đa!";
+        return;
+      }
 
-        const roll = Math.random();
-        if (roll <= realm.tyLeDotPha) {
-          state.tuVi = 0;
-          if (state.tang < realm.soTang) {
-            state.tang++;
-            dom.hint.textContent = "Đột phá thành công! Lên Tầng " + state.tang;
-          } else {
-            state.realmIndex++;
-            state.tang = 1;
-            const newRealm = GAME_DATA.realms[state.realmIndex];
-            dom.hint.textContent = "Chúc mừng! Đột phá lên " + newRealm.ten + "!";
-          }
-          dom.hint.style.color = "#ffd700";
+      const roll = Math.random();
+      if (roll <= realm.tyLeDotPha) {
+        state.tuVi = 0;
+        if (state.tang < realm.soTang) {
+          state.tang++;
+          dom.hint.textContent = "Đột phá thành công! Lên Tầng " + state.tang;
         } else {
-          state.tuVi = state.tuVi * 0.5;
-          dom.hint.textContent = "Đột phá thất bại, tẩu hỏa nhập ma! Mất 50% tu vi.";
-          dom.hint.style.color = "#ff6b6b";
+          state.realmIndex++;
+          state.tang = 1;
+          const newRealm = GAME_DATA.realms[state.realmIndex];
+          dom.hint.textContent = "Chúc mừng! Đột phá lên " + newRealm.ten + "!";
         }
-
-        capNhatUI();
-      } catch (e) {
-        dom.hint.textContent = "Lỗi đột phá: " + e.message;
+        dom.hint.style.color = "#ffd700";
+      } else {
+        state.tuVi = state.tuVi * 0.5;
+        dom.hint.textContent = "Đột phá thất bại, tẩu hỏa nhập ma! Mất 50% tu vi.";
         dom.hint.style.color = "#ff6b6b";
       }
+      capNhatUI();
+      saveGame(); // Lưu ngay sau khi đột phá
     }
 
     // ============ GẮN SỰ KIỆN ============
     dom.btnTuLuyen.addEventListener('click', tuLuyen);
     dom.btnDotPha.addEventListener('click', dotPha);
+    
+    // Đóng popup offline
+    dom.btnClosePopup.addEventListener('click', function() {
+      dom.popup.style.display = 'none';
+    });
+
+    // Tự động lưu mỗi 5 giây
+    setInterval(saveGame, 5000);
+
+    // Lưu khi người dùng chuyển tab / tắt app
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        saveGame();
+      }
+    });
 
     // ============ CHUYỂN TAB ============
     const tabs = document.querySelectorAll('.tab');
@@ -147,11 +206,15 @@
     });
 
     // ============ KHỞI TẠO ============
-    capNhatUI();
-    dom.hint.textContent = "Sẵn sàng! Nhấn Tu Luyện để bắt đầu.";
+    loadGame();         // 1. Tải dữ liệu cũ (nếu có)
+    tinhTuViOffline();  // 2. Tính toán tu vi lúc treo máy
+    capNhatUI();        // 3. Cập nhật giao diện
+    
+    if (dom.popup.style.display !== 'flex') {
+      dom.hint.textContent = "Sẵn sàng! Nhấn Tu Luyện để bắt đầu.";
+    }
 
   } catch (globalError) {
-    // Nếu có lỗi nghiêm trọng ngay từ đầu, hiển thị ra màn hình
     const hintEl = document.getElementById('hint');
     if (hintEl) {
       hintEl.textContent = "LỖI KHỞI TẠO: " + globalError.message;
