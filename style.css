@@ -469,3 +469,22 @@ html, body {
 .mat-item.lacking {
   color: #ff6b6b;
 }
+/* ============ CSS CHO POPUP SỰ KIỆN ============ */
+#event-popup-box.tot {
+  border-color: #4ade80;
+  box-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+}
+#event-popup-box.tot .popup-title {
+  color: #4ade80;
+}
+
+#event-popup-box.xau {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+}
+#event-popup-box.xau .popup-title {
+  color: #ff6b6b;
+}
+
+#event-result.text-tot { color: #4ade80; }
+#event-result.text-xau { color: #ff6b6b; }
