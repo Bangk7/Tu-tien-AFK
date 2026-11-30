@@ -1,13 +1,13 @@
 /* ============================================
    game.js - Logic chính
-   Giai đoạn 3: Thêm Lưu/Tải & Offline Idle
+   Giai đoạn 4: Hệ thống Hành trang & Rơi vật phẩm
    ============================================ */
 
 'use strict';
 
 (function () {
   try {
-    if (typeof GAME_DATA === 'undefined' || !GAME_DATA.realms) {
+    if (typeof GAME_DATA === 'undefined' || !GAME_DATA.realms || !GAME_DATA.vatPham) {
       throw new Error("Không tìm thấy GAME_DATA. Hãy kiểm tra file data.js.");
     }
 
@@ -18,7 +18,8 @@
       tuVi: 0,
       linhThach: 0,
       danDuoc: 0,
-      lastSaveTime: Date.now() // Mốc thời gian lưu cuối cùng
+      items: [], // Mảng chứa vật phẩm trong hành trang
+      lastSaveTime: Date.now()
     };
 
     const SAVE_KEY = 'nguoi_luoi_tu_tien_save_v1';
@@ -35,6 +36,7 @@
       btnDotPha: document.getElementById('btn-dot-pha'),
       hint: document.getElementById('hint'),
       hanhTrangInfo: document.getElementById('hanh-trang-info'),
+      itemList: document.getElementById('item-list'),
       // Popup Offline
       popup: document.getElementById('offline-popup'),
       popupText: document.getElementById('offline-text'),
@@ -45,6 +47,10 @@
     // ============ HÀM TÍNH TOÁN ============
     function getTuViYeuCau() {
       return 100 * (state.realmIndex + 1) * state.tang;
+    }
+
+    function getMaxHanhTrang() {
+      return GAME_DATA.realms[state.realmIndex].hanhTrang;
     }
 
     // ============ HÀM CẬP NHẬT GIAO DIỆN ============
@@ -69,9 +75,39 @@
         dom.btnDotPha.disabled = true;
       }
 
+      // Cập nhật thông tin Hành trang
       if (dom.hanhTrangInfo) {
-        dom.hanhTrangInfo.textContent = "0 / " + realm.hanhTrang + " ô";
+        dom.hanhTrangInfo.textContent = state.items.length + " / " + realm.hanhTrang + " ô";
       }
+      renderHanhTrang();
+    }
+
+    function renderHanhTrang() {
+      if (!dom.itemList) return;
+      dom.itemList.innerHTML = ""; // Xóa cũ
+
+      if (state.items.length === 0) {
+        dom.itemList.innerHTML = '<div class="empty">Chưa có vật phẩm nào</div>';
+        return;
+      }
+
+      // Vẽ danh sách vật phẩm
+      state.items.forEach(function (item) {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        
+        const nameEl = document.createElement('div');
+        nameEl.className = 'item-name';
+        nameEl.textContent = item.ten;
+        
+        const typeEl = document.createElement('div');
+        typeEl.className = 'item-type';
+        typeEl.textContent = item.loai;
+        
+        card.appendChild(nameEl);
+        card.appendChild(typeEl);
+        dom.itemList.appendChild(card);
+      });
     }
 
     // ============ HÀM LƯU / TẢI GAME ============
@@ -85,12 +121,12 @@
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          // Ghi đè state cũ bằng state đã lưu
           state.realmIndex = parsed.realmIndex || 0;
           state.tang = parsed.tang || 1;
           state.tuVi = parsed.tuVi || 0;
           state.linhThach = parsed.linhThach || 0;
           state.danDuoc = parsed.danDuoc || 0;
+          state.items = parsed.items || []; // Load items
           state.lastSaveTime = parsed.lastSaveTime || Date.now();
         } catch (e) {
           console.error("Lỗi đọc file save, tạo mới.", e);
@@ -104,27 +140,21 @@
       const diffMs = now - state.lastSaveTime;
       const diffSec = Math.floor(diffMs / 1000);
 
-      if (diffSec < 10) return; // Dưới 10 giây thì bỏ qua
+      if (diffSec < 10) return; // Dưới 10 giây bỏ qua
 
-      // Giới hạn tối đa 8 tiếng (8 * 3600 giây)
       const MAX_SEC = 8 * 3600; 
       const actualSec = Math.min(diffSec, MAX_SEC);
-
-      // Tốc độ: 1 tu vi / giây
       const offlineTuVi = actualSec * 1;
       
       if (offlineTuVi > 0) {
         state.tuVi += offlineTuVi;
-        
-        // Hiển thị Popup
         const phut = Math.floor(actualSec / 60);
         dom.popupText.textContent = "Bạn đã nhập định " + phut + " phút.";
         dom.popupTuVi.textContent = offlineTuVi.toLocaleString('vi-VN');
         dom.popup.style.display = 'flex';
       }
-      
       state.lastSaveTime = now;
-      saveGame(); // Lưu lại ngay sau khi tính
+      saveGame();
     }
 
     // ============ HÀM XỬ LÝ CHÍNH ============
@@ -133,6 +163,24 @@
       state.tuVi += luongTuVi;
       dom.hint.textContent = "+" + luongTuVi + " tu vi";
       dom.hint.style.color = "#8a8aa0";
+
+      // Cơ chế rơi vật phẩm (20%)
+      if (Math.random() < 0.2) {
+        const maxO = getMaxHanhTrang();
+        if (state.items.length >= maxO) {
+          dom.hint.textContent = "+" + luongTuVi + " tu vi (Hành trang đã đầy!)";
+          dom.hint.style.color = "#ff6b6b";
+        } else {
+          // Chọn ngẫu nhiên 1 vật phẩm
+          const randIndex = Math.floor(Math.random() * GAME_DATA.vatPham.length);
+          const item = GAME_DATA.vatPham[randIndex];
+          state.items.push(item);
+          
+          dom.hint.textContent = "+" + luongTuVi + " tu vi | Nhặt được: " + item.ten;
+          dom.hint.style.color = "#4ade80"; // Màu xanh lá báo hiệu may mắn
+        }
+      }
+
       capNhatUI();
     }
 
@@ -166,26 +214,21 @@
         dom.hint.style.color = "#ff6b6b";
       }
       capNhatUI();
-      saveGame(); // Lưu ngay sau khi đột phá
+      saveGame();
     }
 
     // ============ GẮN SỰ KIỆN ============
     dom.btnTuLuyen.addEventListener('click', tuLuyen);
     dom.btnDotPha.addEventListener('click', dotPha);
     
-    // Đóng popup offline
     dom.btnClosePopup.addEventListener('click', function() {
       dom.popup.style.display = 'none';
     });
 
-    // Tự động lưu mỗi 5 giây
     setInterval(saveGame, 5000);
 
-    // Lưu khi người dùng chuyển tab / tắt app
     document.addEventListener('visibilitychange', function() {
-      if (document.hidden) {
-        saveGame();
-      }
+      if (document.hidden) saveGame();
     });
 
     // ============ CHUYỂN TAB ============
@@ -206,9 +249,9 @@
     });
 
     // ============ KHỞI TẠO ============
-    loadGame();         // 1. Tải dữ liệu cũ (nếu có)
-    tinhTuViOffline();  // 2. Tính toán tu vi lúc treo máy
-    capNhatUI();        // 3. Cập nhật giao diện
+    loadGame();
+    tinhTuViOffline();
+    capNhatUI();
     
     if (dom.popup.style.display !== 'flex') {
       dom.hint.textContent = "Sẵn sàng! Nhấn Tu Luyện để bắt đầu.";
