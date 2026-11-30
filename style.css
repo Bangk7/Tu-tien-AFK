@@ -340,3 +340,53 @@ html, body {
   background: rgba(212, 175, 55, 0.3);
   border-radius: 2px;
 }
+
+/* ============ POPUP OFFLINE ============ */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.popup-box {
+  background: #1a1a2e;
+  border: 1px solid #d4af37;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+  animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.popup-title {
+  color: #d4af37;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.popup-text {
+  color: #b0b0c8;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.popup-reward {
+  font-size: 16px;
+  color: #e8e8f0;
+  margin-bottom: 16px;
+}
