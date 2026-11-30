@@ -6,10 +6,7 @@
   <meta name="theme-color" content="#0f0f1e">
   <meta name="description" content="Người Lười Tu Tiên - Game tu tiên idle">
   <title>Tu Tiên AFK</title>
-  
-  <!-- PWA -->
   <link rel="manifest" href="./manifest.json">
-  
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -19,7 +16,7 @@
     </header>
 
     <main class="main">
-      <!-- ============ TAB TU LUYỆN ============ -->
+      <!-- TAB TU LUYỆN -->
       <section id="screen-tu-luyen" class="screen active">
         <div class="realm-card">
           <div class="realm-label">Cảnh giới hiện tại</div>
@@ -60,7 +57,7 @@
         <div class="hint" id="hint">Nhấn "Tu Luyện" để tích lũy tu vi</div>
       </section>
 
-      <!-- ============ TAB HÀNH TRANG ============ -->
+      <!-- TAB HÀNH TRANG -->
       <section id="screen-hanh-trang" class="screen">
         <h2 class="section-title">Hành Trang</h2>
         <div class="hanh-trang-info" id="hanh-trang-info">0 / 60 ô</div>
@@ -69,26 +66,20 @@
         </div>
       </section>
 
-      <!-- ============ TAB ĐAN DƯỢC ============ -->
+      <!-- TAB ĐAN DƯỢC -->
       <section id="screen-dan-duoc" class="screen">
         <h2 class="section-title">Lò Luyện Đan</h2>
-        <div id="cong-thuc-list" class="item-list" style="margin-bottom: 24px;">
-          <!-- Công thức sẽ được JS vẽ tự động -->
-        </div>
-
+        <div id="cong-thuc-list" class="item-list" style="margin-bottom: 24px;"></div>
         <h2 class="section-title">Túi Đan Dược</h2>
         <div id="dan-duoc-list" class="item-list">
           <div class="empty">Chưa có đan dược</div>
         </div>
       </section>
 
-      <!-- ============ TAB TRANG BỊ ============ -->
+      <!-- TAB TRANG BỊ -->
       <section id="screen-trang-bi" class="screen">
         <h2 class="section-title">Trang Bị Đang Mặc</h2>
-        <div id="equip-grid" class="equip-grid">
-          <!-- 10 ô trang bị sẽ được JS vẽ tự động -->
-        </div>
-        
+        <div id="equip-grid" class="equip-grid"></div>
         <h2 class="section-title" style="margin-top: 24px;">Trang Bị Trong Túi</h2>
         <div id="trang-bi-list" class="item-list">
           <div class="empty">Không có trang bị nào</div>
@@ -127,12 +118,8 @@
   <script src="./data.js"></script>
   <script src="./game.js"></script>
 
-  <!-- BẮT ĐẦU CHÈN: CÔNG CỤ XEM LỖI TRÊN ĐIỆN THOẠI -->
+  <!-- CÔNG CỤ XEM LỖI TRÊN ĐIỆN THOẠI (ERUDA) -->
   <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
   <script>eruda.init();</script>
-  <!-- KẾT THÚC CHÈN -->
-
-</body>
-</html>
 </body>
 </html>
