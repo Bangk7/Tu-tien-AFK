@@ -421,3 +421,51 @@ html, body {
   padding: 4px 8px;
   border-radius: 4px;
 }
+
+/* ============ CSS CHO LÒ LUYỆN ĐAN ============ */
+.recipe-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+}
+
+.recipe-output {
+  color: #d4af37;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.recipe-materials {
+  font-size: 13px;
+  color: #b0b0c8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mat-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mat-item.enough {
+  color: #4ade80;
+}
+
+.mat-item.lacking {
+  color: #ff6b6b;
+}
