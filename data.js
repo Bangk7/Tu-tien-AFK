@@ -1,6 +1,6 @@
 /* ============================================
    data.js - Dữ liệu game
-   Giai đoạn 6: Thêm công thức luyện đan
+   Giai đoạn 7: Thêm sự kiện ngẫu nhiên
    ============================================ */
 
 'use strict';
@@ -41,15 +41,22 @@ const GAME_DATA = {
     { key: "ho_phu", ten: "Hộ phù" },
     { key: "nhan", ten: "Nhẫn" }
   ],
-  // Công thức luyện đan
   congThuc: [
     {
       id: "ct_1",
-      output: "dan_1", // Ra Tụ Khí Đan
+      output: "dan_1",
       nguyenLieu: [
-        { id: "nguyen_lieu_1", qty: 2 }, // 2 Thanh Linh Thảo
-        { id: "nguyen_lieu_2", qty: 1 }  // 1 Huyền Thiết
+        { id: "nguyen_lieu_1", qty: 2 },
+        { id: "nguyen_lieu_2", qty: 1 }
       ]
     }
+  ],
+  // Mảng sự kiện ngẫu nhiên
+  suKien: [
+    { id: "sk_1", ten: "Kỳ Ngộ", moTa: "Bạn nhặt được một bình sứ cổ, bên trong có chứa Linh Thạch!", loai: "tot", hieuUng: { type: "linhThach", value: 50 } },
+    { id: "sk_2", ten: "Linh Khí Bạo Phát", moTa: "Linh khí đất trời đột nhiên tụ lại, tu vi tăng vọt!", loai: "tot", hieuUng: { type: "tuVi", value: 500 } },
+    { id: "sk_3", ten: "Tẩu Hỏa Nhập Ma", moTa: "Tu luyện quá độ dẫn đến tẩu hỏa, tu vi bị tổn hại!", loai: "xau", hieuUng: { type: "tuVi", value: -200 } },
+    { id: "sk_4", ten: "Trộm Cắp", moTa: "Một tên tiểu tặc lẻn vào động phủ, lấy mất một món đồ của bạn!", loai: "xau", hieuUng: { type: "item", value: -1 } },
+    { id: "sk_5", ten: "Thiên Địa Dị Bảo", moTa: "Một luồng sáng rơi xuống trước mặt, hóa ra là một món pháp bảo!", loai: "tot", hieuUng: { type: "item", value: 1 } }
   ]
 };
