@@ -1,6 +1,6 @@
 /* ============================================
    data.js - Dữ liệu game
-   Giai đoạn 7: Thêm sự kiện ngẫu nhiên
+   Giai đoạn 8: Thêm dữ liệu Nhiệm vụ & Cốt truyện
    ============================================ */
 
 'use strict';
@@ -51,7 +51,6 @@ const GAME_DATA = {
       ]
     }
   ],
-  // Mảng sự kiện ngẫu nhiên
   suKien: [
     { id: "sk_1", ten: "Kỳ Ngộ", moTa: "Bạn nhặt được một bình sứ cổ, bên trong có chứa Linh Thạch!", loai: "tot", hieuUng: { type: "linhThach", value: 50 } },
     { id: "sk_2", ten: "Linh Khí Bạo Phát", moTa: "Linh khí đất trời đột nhiên tụ lại, tu vi tăng vọt!", loai: "tot", hieuUng: { type: "tuVi", value: 500 } },
@@ -60,8 +59,6 @@ const GAME_DATA = {
     { id: "sk_5", ten: "Thiên Địa Dị Bảo", moTa: "Một luồng sáng rơi xuống trước mặt, hóa ra là một món pháp bảo!", loai: "tot", hieuUng: { type: "item", value: 1 } }
   ]
 };
-
-// ==================== GIAI ĐOẠN 8: NHIỆM VỤ & CỐT TRUYỆN ====================
 
 const CHAPTERS = [
   { id: 1, title: "Nhập Môn", moTa: "Ngươi nhặt được một ngọc giản cổ, từ đó bước vào con đường tu tiên.", canhGioiMoKhoa: 0 },
@@ -77,42 +74,23 @@ const CHAPTERS = [
 ];
 
 const QUESTS = [
-  // Chương 1 - Nhập Môn
   { id: "q1_1", chapter: 1, title: "Bái Nhập Tông Môn", desc: "Tu luyện 10 lần để cảm ngộ linh khí.", type: "tuLuyen", target: 10, reward: { tuVi: 50, linhThach: 100 }, require: { canhGioi: 0, questTruoc: null } },
   { id: "q1_2", chapter: 1, title: "Lần Đầu Đột Phá", desc: "Đột phá thành công 1 lần.", type: "dotPha", target: 1, reward: { tuVi: 100, linhThach: 200 }, require: { canhGioi: 0, questTruoc: "q1_1" } },
-
-  // Chương 2 - Luyện Khí
   { id: "q2_1", chapter: 2, title: "Săn Yêu Thú", desc: "Trải qua 15 sự kiện ngẫu nhiên.", type: "suKien", target: 15, reward: { tuVi: 200, linhThach: 300 }, require: { canhGioi: 1, questTruoc: "q1_2" } },
   { id: "q2_2", chapter: 2, title: "Tích Lũy Linh Thạch", desc: "Sở hữu 2000 linh thạch.", type: "linhThach", target: 2000, reward: { tuVi: 500, linhThach: 500 }, require: { canhGioi: 1, questTruoc: "q2_1" } },
-
-  // Chương 3 - Trúc Cơ
   { id: "q3_1", chapter: 3, title: "Tìm Linh Dược", desc: "Sử dụng 5 đan dược.", type: "dungDan", target: 5, reward: { tuVi: 1000, linhThach: 800 }, require: { canhGioi: 2, questTruoc: "q2_2" } },
   { id: "q3_2", chapter: 3, title: "Đột Phá Trúc Cơ", desc: "Đạt cảnh giới Trúc Cơ.", type: "canhGioi", target: 2, reward: { tuVi: 2000, linhThach: 1500 }, require: { canhGioi: 2, questTruoc: "q3_1" } },
-
-  // Chương 4 - Kết Đan
   { id: "q4_1", chapter: 4, title: "Trừ Tà Tu", desc: "Thắng 20 sự kiện chiến đấu.", type: "suKien", target: 20, reward: { tuVi: 3000, linhThach: 2000 }, require: { canhGioi: 3, questTruoc: "q3_2" } },
   { id: "q4_2", chapter: 4, title: "Kết Đan Thành Công", desc: "Đạt cảnh giới Kết Đan.", type: "canhGioi", target: 3, reward: { tuVi: 5000, linhThach: 3000 }, require: { canhGioi: 3, questTruoc: "q4_1" } },
-
-  // Chương 5 - Nguyên Anh
   { id: "q5_1", chapter: 5, title: "Khám Phá Bí Cảnh", desc: "Tu luyện 100 lần.", type: "tuLuyen", target: 100, reward: { tuVi: 8000, linhThach: 5000 }, require: { canhGioi: 4, questTruoc: "q4_2" } },
   { id: "q5_2", chapter: 5, title: "Nguyên Anh Xuất Khiếu", desc: "Đạt cảnh giới Nguyên Anh.", type: "canhGioi", target: 4, reward: { tuVi: 12000, linhThach: 8000 }, require: { canhGioi: 4, questTruoc: "q5_1" } },
-
-  // Chương 6 - Hóa Thần
   { id: "q6_1", chapter: 6, title: "Thu Phục Linh Thú", desc: "Sử dụng 10 đan dược.", type: "dungDan", target: 10, reward: { tuVi: 20000, linhThach: 12000 }, require: { canhGioi: 5, questTruoc: "q5_2" } },
   { id: "q6_2", chapter: 6, title: "Hóa Thần Chi Lộ", desc: "Đạt cảnh giới Hóa Thần.", type: "canhGioi", target: 5, reward: { tuVi: 30000, linhThach: 20000 }, require: { canhGioi: 5, questTruoc: "q6_1" } },
-
-  // Chương 7 - Luyện Hư
   { id: "q7_1", chapter: 7, title: "Khảm Bảo Thạch", desc: "Tích lũy 50000 linh thạch.", type: "linhThach", target: 50000, reward: { tuVi: 50000, linhThach: 30000 }, require: { canhGioi: 6, questTruoc: "q6_2" } },
   { id: "q7_2", chapter: 7, title: "Luyện Hư Đại Thành", desc: "Đạt cảnh giới Luyện Hư.", type: "canhGioi", target: 6, reward: { tuVi: 80000, linhThach: 50000 }, require: { canhGioi: 6, questTruoc: "q7_1" } },
-
-  // Chương 8 - Hợp Thể
   { id: "q8_1", chapter: 8, title: "Rèn Bản Mệnh Pháp Bảo", desc: "Tu luyện 500 lần.", type: "tuLuyen", target: 500, reward: { tuVi: 150000, linhThach: 80000 }, require: { canhGioi: 7, questTruoc: "q7_2" } },
   { id: "q8_2", chapter: 8, title: "Hợp Thể Viên Mãn", desc: "Đạt cảnh giới Hợp Thể.", type: "canhGioi", target: 7, reward: { tuVi: 250000, linhThach: 120000 }, require: { canhGioi: 7, questTruoc: "q8_1" } },
-
-  // Chương 9 - Đại Thừa
   { id: "q9_1", chapter: 9, title: "Đại Chiến Ma Tôn", desc: "Thắng 50 sự kiện chiến đấu.", type: "suKien", target: 50, reward: { tuVi: 500000, linhThach: 250000 }, require: { canhGioi: 8, questTruoc: "q8_2" } },
   { id: "q9_2", chapter: 9, title: "Đại Thừa Chi Cảnh", desc: "Đạt cảnh giới Đại Thừa.", type: "canhGioi", target: 8, reward: { tuVi: 1000000, linhThach: 500000 }, require: { canhGioi: 8, questTruoc: "q9_1" } },
-
-  // Chương 10 - Kim Tiên
   { id: "q10_1", chapter: 10, title: "Phi Thăng", desc: "Đạt cảnh giới Kim Tiên.", type: "canhGioi", target: 9, reward: { tuVi: 5000000, linhThach: 2000000 }, require: { canhGioi: 9, questTruoc: "q9_2" } }
 ];
