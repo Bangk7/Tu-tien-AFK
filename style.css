@@ -390,3 +390,34 @@ html, body {
   color: #e8e8f0;
   margin-bottom: 16px;
 }
+
+/* ============ ITEM LIST (HÀNH TRANG) ============ */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item-name {
+  color: #e8e8f0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.item-type {
+  color: #8a8aa0;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
