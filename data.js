@@ -18,6 +18,6 @@ const GAME_DATA = {
     { id: 7, ten: "Đại Thừa", soTang: 3, hanhTrang: 600, tyLeDotPha: 0.10 },
     { id: 8, ten: "Độ Kiếp", soTang: 3, hanhTrang: 700, tyLeDotPha: 0.08 },
     { id: 9, ten: "Chân Tiên", soTang: 3, hanhTrang: 800, tyLeDotPha: 0.06 },
-    { id: 10, ten: "Kim Tiên", soTang: 3, hanhTrang: 900, tyLeDotPha: 0.00 } // Max cảnh giới
+    { id: 10, ten: "Kim Tiên", soTang: 3, hanhTrang: 900, tyLeDotPha: 0.00 }
   ]
 };
