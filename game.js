@@ -773,3 +773,14 @@ function renderQuestPanel() {
     panel.appendChild(card);
   });
 }
+
+// Chuyển tab panel (dùng chung cho mọi panel)
+function chuyenTab(targetId) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+  const target = document.getElementById(targetId);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.target === targetId);
+  });
+  if (targetId === "quest-panel") renderQuestPanel();
+}
