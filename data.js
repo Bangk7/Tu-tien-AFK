@@ -1,6 +1,6 @@
 /* ============================================
    data.js - Dữ liệu game
-   Giai đoạn 4: Thêm danh sách vật phẩm
+   Giai đoạn 6: Thêm công thức luyện đan
    ============================================ */
 
 'use strict';
@@ -20,11 +20,36 @@ const GAME_DATA = {
     { id: 9, ten: "Chân Tiên", soTang: 3, hanhTrang: 800, tyLeDotPha: 0.06 },
     { id: 10, ten: "Kim Tiên", soTang: 3, hanhTrang: 900, tyLeDotPha: 0.00 }
   ],
-  // Danh sách vật phẩm có thể rơi
   vatPham: [
-    { id: "linh_thao_1", ten: "Thanh Linh Thảo", loai: "Linh thảo" },
-    { id: "linh_thao_2", ten: "Huyết Tinh Thảo", loai: "Linh thảo" },
-    { id: "khoang_thach_1", ten: "Huyền Thiết", loai: "Khoáng thạch" },
-    { id: "khoang_thach_2", ten: "Tinh Ngọc", loai: "Khoáng thạch" }
+    { id: "nguyen_lieu_1", ten: "Thanh Linh Thảo", loai: "nguyen_lieu" },
+    { id: "nguyen_lieu_2", ten: "Huyền Thiết", loai: "nguyen_lieu" },
+    { id: "dan_1", ten: "Tụ Khí Đan", loai: "dan_duoc", hieuUng: 500 },
+    { id: "dan_2", ten: "Luyện Khí Đan", loai: "dan_duoc", hieuUng: 2000 },
+    { id: "tb_vu_khi_1", ten: "Thanh Phong Kiếm", loai: "trang_bi", slot: "vu_khi", hieuUng: 0.5 },
+    { id: "tb_ao_1", ten: "Hộ Thân Y", loai: "trang_bi", slot: "ao", hieuUng: 0.2 },
+    { id: "tb_giay_1", ten: "Thần Hành Ngoa", loai: "trang_bi", slot: "giay", hieuUng: 0.3 }
+  ],
+  equipSlots: [
+    { key: "vu_khi", ten: "Vũ khí" },
+    { key: "phap_bao", ten: "Pháp bảo" },
+    { key: "non", ten: "Nón" },
+    { key: "ao", ten: "Áo" },
+    { key: "gang_tay", ten: "Găng tay" },
+    { key: "quan", ten: "Quần" },
+    { key: "giay", ten: "Giày" },
+    { key: "day_chuyen", ten: "Dây chuyền" },
+    { key: "ho_phu", ten: "Hộ phù" },
+    { key: "nhan", ten: "Nhẫn" }
+  ],
+  // Công thức luyện đan
+  congThuc: [
+    {
+      id: "ct_1",
+      output: "dan_1", // Ra Tụ Khí Đan
+      nguyenLieu: [
+        { id: "nguyen_lieu_1", qty: 2 }, // 2 Thanh Linh Thảo
+        { id: "nguyen_lieu_2", qty: 1 }  // 1 Huyền Thiết
+      ]
+    }
   ]
 };
