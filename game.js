@@ -11,7 +11,6 @@
       throw new Error("Không tìm thấy GAME_DATA. Hãy kiểm tra file data.js.");
     }
 
-    // Đăng ký Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js').catch(function(err) {
@@ -20,15 +19,14 @@
       });
     }
 
-    // ============ ÂM THANH (WEB AUDIO API - ĐÃ SỬA CHO MOBILE) ============
+    // ============ ÂM THANH (ĐÃ SỬA CHO MOBILE) ============
     let audioCtx = null;
-    
     async function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
       if (audioCtx.state === 'suspended') {
-        await audioCtx.resume(); // Bắt buộc await trên mobile
+        await audioCtx.resume();
       }
     }
 
@@ -40,7 +38,7 @@
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         const now = audioCtx.currentTime;
-        
+
         if (type === 'click') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(600, now);
@@ -110,7 +108,6 @@
       popupText: document.getElementById('offline-text'),
       popupTuVi: document.getElementById('offline-tuvi'),
       btnClosePopup: document.getElementById('btn-close-popup'),
-      // Sự kiện
       eventPopup: document.getElementById('event-popup'),
       eventPopupBox: document.getElementById('event-popup-box'),
       eventTitle: document.getElementById('event-title'),
@@ -119,15 +116,13 @@
       btnCloseEvent: document.getElementById('btn-close-event')
     };
 
-    // ============ HÀM TÍNH TOÁN ============
+    // ============ CÁC HÀM TÍNH TOÁN ============
     function getTuViYeuCau() {
       return 100 * (state.realmIndex + 1) * state.tang;
     }
-
     function getMaxHanhTrang() {
       return GAME_DATA.realms[state.realmIndex].hanhTrang;
     }
-
     function getHeSoTrangBi() {
       let tongHeSo = 0;
       for (let key in state.equipment) {
@@ -137,7 +132,6 @@
       }
       return 1 + tongHeSo;
     }
-
     function countItemInBag(itemId) {
       let count = 0;
       state.items.forEach(function(item) {
@@ -146,32 +140,22 @@
       return count;
     }
 
-    // ============ HÀM CẬP NHẬT GIAO DIỆN ============
+    // ============ CẬP NHẬT GIAO DIỆN ============
     function capNhatUI() {
       const realm = GAME_DATA.realms[state.realmIndex];
       const yeuCau = getTuViYeuCau();
-
       dom.realmName.textContent = realm.ten;
       dom.realmTang.textContent = "Tầng " + state.tang + " / " + realm.soTang;
-
       dom.tuViText.textContent = Math.floor(state.tuVi) + " / " + yeuCau;
       let phanTram = (state.tuVi / yeuCau) * 100;
       if (phanTram > 100) phanTram = 100;
       dom.tuViFill.style.width = phanTram + "%";
-
       dom.linhThach.textContent = state.linhThach;
       dom.danDuoc.textContent = state.danDuoc;
-
-      if (state.tuVi >= yeuCau) {
-        dom.btnDotPha.disabled = false;
-      } else {
-        dom.btnDotPha.disabled = true;
-      }
-
+      dom.btnDotPha.disabled = state.tuVi < yeuCau;
       if (dom.hanhTrangInfo) {
         dom.hanhTrangInfo.textContent = state.items.length + " / " + realm.hanhTrang + " ô";
       }
-      
       renderHanhTrang();
       renderLuyenDan();
       renderDanDuoc();
@@ -181,27 +165,21 @@
     function renderHanhTrang() {
       if (!dom.itemList) return;
       dom.itemList.innerHTML = "";
-
       if (state.items.length === 0) {
         dom.itemList.innerHTML = '<div class="empty">Chưa có vật phẩm nào</div>';
         return;
       }
-
       state.items.forEach(function (item) {
         const card = document.createElement('div');
         card.className = 'item-card';
-        
         const info = document.createElement('div');
         info.className = 'item-info';
-        
         const nameEl = document.createElement('div');
         nameEl.className = 'item-name';
         nameEl.textContent = item.ten;
-        
         const typeEl = document.createElement('div');
         typeEl.className = 'item-type';
         typeEl.textContent = item.loai === 'nguyen_lieu' ? 'Nguyên liệu' : (item.loai === 'dan_duoc' ? 'Đan dược' : 'Trang bị');
-        
         info.appendChild(nameEl);
         info.appendChild(typeEl);
         card.appendChild(info);
@@ -212,46 +190,36 @@
     function renderLuyenDan() {
       if (!dom.congThucList) return;
       dom.congThucList.innerHTML = "";
-
       GAME_DATA.congThuc.forEach(function(ct) {
         const outputItem = GAME_DATA.vatPham.find(function(v){ return v.id === ct.output; });
         if (!outputItem) return;
-
         const card = document.createElement('div');
         card.className = 'recipe-card';
-
         const header = document.createElement('div');
         header.className = 'recipe-header';
-        
         const outputName = document.createElement('div');
         outputName.className = 'recipe-output';
         outputName.textContent = "Luyện: " + outputItem.ten;
-        
         header.appendChild(outputName);
-
         let duNguyenLieu = true;
         const matContainer = document.createElement('div');
         matContainer.className = 'recipe-materials';
-
         ct.nguyenLieu.forEach(function(req) {
           const reqItem = GAME_DATA.vatPham.find(function(v){ return v.id === req.id; });
           const count = countItemInBag(req.id);
           const enough = count >= req.qty;
           if (!enough) duNguyenLieu = false;
-
           const matEl = document.createElement('span');
           matEl.className = 'mat-item ' + (enough ? 'enough' : 'lacking');
           matEl.textContent = reqItem.ten + " (" + count + "/" + req.qty + ")";
           matContainer.appendChild(matEl);
         });
-
         const btn = document.createElement('button');
         btn.className = 'btn-small ' + (duNguyenLieu ? 'btn-use' : 'btn-secondary');
         btn.textContent = 'Luyện';
         btn.disabled = !duNguyenLieu;
         btn.style.marginTop = '8px';
         btn.onclick = function() { luyenDan(ct); };
-
         card.appendChild(header);
         card.appendChild(matContainer);
         card.appendChild(btn);
@@ -262,39 +230,30 @@
     function renderDanDuoc() {
       if (!dom.danDuocList) return;
       dom.danDuocList.innerHTML = "";
-
       const danDuocTrongTui = state.items.filter(function(item) {
         return item.loai === 'dan_duoc';
       });
-
       if (danDuocTrongTui.length === 0) {
         dom.danDuocList.innerHTML = '<div class="empty">Chưa có đan dược</div>';
         return;
       }
-
       danDuocTrongTui.forEach(function (item) {
         const card = document.createElement('div');
         card.className = 'item-card';
-        
         const info = document.createElement('div');
         info.className = 'item-info';
-        
         const nameEl = document.createElement('div');
         nameEl.className = 'item-name';
         nameEl.textContent = item.ten;
-        
         const typeEl = document.createElement('div');
         typeEl.className = 'item-type';
         typeEl.textContent = "+" + item.hieuUng + " Tu Vi";
-        
         info.appendChild(nameEl);
         info.appendChild(typeEl);
-
         const btn = document.createElement('button');
         btn.className = 'btn-small btn-use';
         btn.textContent = 'Dùng';
         btn.onclick = function() { useDanDuoc(item); };
-
         card.appendChild(info);
         card.appendChild(btn);
         dom.danDuocList.appendChild(card);
@@ -305,29 +264,23 @@
       if (!dom.equipGrid || !dom.trangBiList) return;
       dom.equipGrid.innerHTML = "";
       dom.trangBiList.innerHTML = "";
-
       GAME_DATA.equipSlots.forEach(function(slot) {
         const slotEl = document.createElement('div');
         slotEl.className = 'equip-slot';
-        
         const equippedItem = state.equipment[slot.key];
         if (equippedItem) {
           slotEl.classList.add('filled');
-          
           const nameSpan = document.createElement('div');
           nameSpan.className = 'slot-name';
           nameSpan.textContent = slot.ten;
-          
           const itemSpan = document.createElement('div');
           itemSpan.className = 'slot-item';
           itemSpan.textContent = equippedItem.ten;
-          
           const btn = document.createElement('button');
           btn.className = 'btn-small btn-unequip';
           btn.textContent = 'Tháo';
           btn.style.marginTop = '4px';
           btn.onclick = function() { unequipItem(slot.key); };
-          
           slotEl.appendChild(nameSpan);
           slotEl.appendChild(itemSpan);
           slotEl.appendChild(btn);
@@ -336,57 +289,45 @@
         }
         dom.equipGrid.appendChild(slotEl);
       });
-
       const trangBiTrongTui = state.items.filter(function(item) {
         return item.loai === 'trang_bi';
       });
-
       if (trangBiTrongTui.length === 0) {
         dom.trangBiList.innerHTML = '<div class="empty">Không có trang bị nào</div>';
         return;
       }
-
       trangBiTrongTui.forEach(function (item) {
         const card = document.createElement('div');
         card.className = 'item-card';
-        
         const info = document.createElement('div');
         info.className = 'item-info';
-        
         const nameEl = document.createElement('div');
         nameEl.className = 'item-name';
         nameEl.textContent = item.ten;
-        
         const typeEl = document.createElement('div');
         typeEl.className = 'item-type';
         const slotInfo = GAME_DATA.equipSlots.find(function(s){ return s.key === item.slot; });
         typeEl.textContent = (slotInfo ? slotInfo.ten : item.slot) + " (+" + (item.hieuUng * 100) + "%)";
-        
         info.appendChild(nameEl);
         info.appendChild(typeEl);
-
         const btn = document.createElement('button');
         btn.className = 'btn-small btn-equip';
         btn.textContent = 'Mặc';
         btn.onclick = function() { equipItem(item); };
-
         card.appendChild(info);
         card.appendChild(btn);
         dom.trangBiList.appendChild(card);
       });
     }
 
-    // ============ HÀM SỰ KIỆN ============
+    // ============ SỰ KIỆN ============
     function kichHoatSuKien() {
       const sk = GAME_DATA.suKien[Math.floor(Math.random() * GAME_DATA.suKien.length)];
-      
       dom.eventTitle.textContent = sk.ten;
       dom.eventDesc.textContent = sk.moTa;
       dom.eventPopupBox.className = 'popup-box ' + sk.loai;
-
       let resultText = "";
       let resultClass = sk.loai === 'tot' ? 'text-tot' : 'text-xau';
-
       if (sk.hieuUng.type === 'tuVi') {
         state.tuVi += sk.hieuUng.value;
         if (state.tuVi < 0) state.tuVi = 0;
@@ -416,27 +357,22 @@
           }
         }
       }
-
       dom.eventResult.textContent = resultText;
       dom.eventResult.className = resultClass;
-
       if (sk.loai === 'tot') playSound('success');
       else playSound('fail');
-
       dom.eventPopup.style.display = 'flex';
       capNhatUI();
       saveGame();
     }
 
-    // ============ HÀM HÀNH ĐỘNG ============
+    // ============ HÀNH ĐỘNG ============
     function luyenDan(congThuc) {
       let duNguyenLieu = true;
       congThuc.nguyenLieu.forEach(function(req) {
         if (countItemInBag(req.id) < req.qty) duNguyenLieu = false;
       });
-
       if (!duNguyenLieu) return;
-
       congThuc.nguyenLieu.forEach(function(req) {
         let removed = 0;
         for (let i = state.items.length - 1; i >= 0; i--) {
@@ -446,14 +382,11 @@
           }
         }
       });
-
       const outputItem = JSON.parse(JSON.stringify(GAME_DATA.vatPham.find(function(v){ return v.id === congThuc.output; })));
       state.items.push(outputItem);
-
       playSound('success');
       dom.hint.textContent = "Luyện đan thành công! Nhận được " + outputItem.ten;
       dom.hint.style.color = "#ffd700";
-      
       capNhatUI();
       saveGame();
     }
@@ -463,12 +396,10 @@
       if (index !== -1) {
         state.items.splice(index, 1);
       }
-      
       state.tuVi += item.hieuUng;
       playSound('success');
       dom.hint.textContent = "Đã dùng " + item.ten + "! +" + item.hieuUng + " Tu Vi";
       dom.hint.style.color = "#4ade80";
-      
       capNhatUI();
       saveGame();
     }
@@ -478,16 +409,13 @@
       if (index !== -1) {
         state.items.splice(index, 1);
       }
-      
       const oldItem = state.equipment[item.slot];
       if (oldItem) {
         state.items.push(oldItem);
       }
-      
       state.equipment[item.slot] = item;
       dom.hint.textContent = "Đã trang bị " + item.ten;
       dom.hint.style.color = "#d4af37";
-      
       capNhatUI();
       saveGame();
     }
@@ -500,7 +428,6 @@
         dom.hint.textContent = "Đã tháo " + item.ten;
         dom.hint.style.color = "#8a8aa0";
       }
-      
       capNhatUI();
       saveGame();
     }
@@ -523,11 +450,9 @@
           state.danDuoc = parsed.danDuoc || 0;
           state.items = parsed.items || [];
           state.clickCount = parsed.clickCount || 0;
-          
           if (parsed.equipment) {
             state.equipment = parsed.equipment;
           }
-          
           state.lastSaveTime = parsed.lastSaveTime || Date.now();
         } catch (e) {
           console.error("Lỗi đọc file save, tạo mới.", e);
@@ -539,14 +464,11 @@
       const now = Date.now();
       const diffMs = now - state.lastSaveTime;
       const diffSec = Math.floor(diffMs / 1000);
-
       if (diffSec < 10) return;
-
-      const MAX_SEC = 8 * 3600; 
+      const MAX_SEC = 8 * 3600;
       const actualSec = Math.min(diffSec, MAX_SEC);
       const heSo = getHeSoTrangBi();
       const offlineTuVi = Math.floor(actualSec * 1 * heSo);
-      
       if (offlineTuVi > 0) {
         state.tuVi += offlineTuVi;
         const phut = Math.floor(actualSec / 60);
@@ -560,20 +482,15 @@
 
     // ============ XỬ LÝ CHÍNH ============
     async function tuLuyen() {
-      // Khởi tạo âm thanh (await để đảm bảo mobile mở khóa)
       await initAudio();
       playSound('click');
-
       const baseTuVi = Math.floor(Math.random() * 11) + 10;
       const heSo = getHeSoTrangBi();
       const luongTuVi = Math.floor(baseTuVi * heSo);
-      
       state.tuVi += luongTuVi;
       state.clickCount++;
-      
       dom.hint.textContent = "+" + luongTuVi + " tu vi";
       dom.hint.style.color = "#8a8aa0";
-
       if (Math.random() < 0.3) {
         const maxO = getMaxHanhTrang();
         if (state.items.length >= maxO) {
@@ -583,14 +500,11 @@
           const randIndex = Math.floor(Math.random() * GAME_DATA.vatPham.length);
           const item = JSON.parse(JSON.stringify(GAME_DATA.vatPham[randIndex]));
           state.items.push(item);
-          
           dom.hint.textContent = "+" + luongTuVi + " tu vi | Nhặt: " + item.ten;
           dom.hint.style.color = "#4ade80";
         }
       }
-
       capNhatUI();
-
       if (state.clickCount % 15 === 0) {
         kichHoatSuKien();
       }
@@ -599,14 +513,11 @@
     function dotPha() {
       const yeuCau = getTuViYeuCau();
       if (state.tuVi < yeuCau) return;
-
       const realm = GAME_DATA.realms[state.realmIndex];
-
       if (state.realmIndex === GAME_DATA.realms.length - 1 && state.tang === realm.soTang) {
         dom.hint.textContent = "Đã đạt cảnh giới tối đa!";
         return;
       }
-
       const roll = Math.random();
       if (roll <= realm.tyLeDotPha) {
         state.tuVi = 0;
@@ -634,11 +545,9 @@
     // ============ GẮN SỰ KIỆN ============
     dom.btnTuLuyen.addEventListener('click', tuLuyen);
     dom.btnDotPha.addEventListener('click', dotPha);
-    
     dom.btnClosePopup.addEventListener('click', function() {
       dom.popup.style.display = 'none';
     });
-
     dom.btnCloseEvent.addEventListener('click', function() {
       dom.eventPopup.style.display = 'none';
     });
@@ -653,7 +562,6 @@
     }
 
     setInterval(saveGame, 5000);
-
     document.addEventListener('visibilitychange', function() {
       if (document.hidden) saveGame();
     });
@@ -661,7 +569,6 @@
     // ============ CHUYỂN TAB ============
     const tabs = document.querySelectorAll('.tab');
     const screens = document.querySelectorAll('.screen');
-
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         const target = tab.getAttribute('data-screen');
@@ -679,7 +586,6 @@
     loadGame();
     tinhTuViOffline();
     capNhatUI();
-    
     if (dom.popup.style.display !== 'flex') {
       dom.hint.textContent = "Sẵn sàng! Nhấn Tu Luyện để bắt đầu.";
     }
