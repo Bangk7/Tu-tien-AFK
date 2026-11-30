@@ -488,3 +488,109 @@ html, body {
 
 #event-result.text-tot { color: #4ade80; }
 #event-result.text-xau { color: #ff6b6b; }
+
+/* ==================== GIAI ĐOẠN 8: NHIỆM VỤ ==================== */
+.quest-chapter-box {
+  background: #14140f;
+  border: 1px solid #ffd700;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.quest-chapter-title {
+  color: #ffd700;
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 6px;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+}
+.quest-chapter-desc {
+  color: #cfc9a8;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.quest-empty {
+  color: #888;
+  text-align: center;
+  padding: 20px 0;
+  font-style: italic;
+}
+.quest-card {
+  background: #1a1a1a;
+  border: 1px solid #3a3a2a;
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.2s;
+}
+.quest-card.quest-ready {
+  border-color: #ffd700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+}
+.quest-title {
+  color: #ffd700;
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.quest-desc {
+  color: #b8b29a;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+.quest-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #2a2a2a;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.quest-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffd700, #ff8c00);
+  transition: width 0.3s ease;
+}
+.quest-progress-text {
+  color: #a89f7a;
+  font-size: 0.75rem;
+  text-align: right;
+  margin-bottom: 6px;
+}
+.quest-reward {
+  color: #7fd97f;
+  font-size: 0.78rem;
+  margin-bottom: 8px;
+}
+.quest-claim-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #ffd700;
+  color: #1a1a1a;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+.quest-claim-btn:active {
+  transform: scale(0.97);
+}
+.quest-claim-btn:disabled {
+  background: #333;
+  color: #777;
+  cursor: not-allowed;
+}
+/* Mobile-first: trên tablet/desktop vẫn giữ layout dọc, tăng kích thước chữ nhẹ */
+@media (min-width: 600px) {
+  .quest-title { font-size: 1.05rem; }
+  .quest-desc { font-size: 0.88rem; }
+  .quest-claim-btn { font-size: 0.95rem; }
+}
