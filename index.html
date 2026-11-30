@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f1e">
+  <meta name="description" content="Người Lười Tu Tiên - Game tu tiên idle">
+  <title>Người Lười Tu Tiên</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1 class="title">🧘 Người Lười Tu Tiên</h1>
+    </header>
+
+    <main class="main">
+      <!-- ============ TAB TU LUYỆN ============ -->
+      <section id="screen-tu-luyen" class="screen active">
+        <div class="realm-card">
+          <div class="realm-label">Cảnh giới hiện tại</div>
+          <div class="realm-name" id="realm-name">Luyện Khí</div>
+          <div class="realm-sub" id="realm-tang">Tầng 1 / 9</div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-label">
+            <span>Tu vi</span>
+            <span id="tuvi-text">0 / 1000</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="tuvi-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">💎 Linh thạch</div>
+            <div class="stat-value" id="linh-thach">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">🧪 Đan dược</div>
+            <div class="stat-value" id="dan-duoc">0</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="btn-tu-luyen" class="btn btn-primary">Tu Luyện</button>
+          <button id="btn-dot-pha" class="btn btn-secondary" disabled>Đột Phá</button>
+        </div>
+
+        <div class="hint" id="hint">Nhấn "Tu Luyện" để tích lũy tu vi</div>
+      </section>
+
+      <!-- ============ TAB HÀNH TRANG ============ -->
+      <section id="screen-hanh-trang" class="screen">
+        <h2 class="section-title">Hành Trang</h2>
+        <div class="hanh-trang-info" id="hanh-trang-info">0 / 60 ô</div>
+        <div class="empty">Chưa có vật phẩm nào</div>
+      </section>
+
+      <!-- ============ TAB ĐAN DƯỢC ============ -->
+      <section id="screen-dan-duoc" class="screen">
+        <h2 class="section-title">Đan Dược</h2>
+        <div class="empty">Chưa có đan dược</div>
+      </section>
+
+      <!-- ============ TAB TRANG BỊ ============ -->
+      <section id="screen-trang-bi" class="screen">
+        <h2 class="section-title">Trang Bị</h2>
+        <div class="equip-grid">
+          <div class="equip-slot">Vũ khí</div>
+          <div class="equip-slot">Pháp bảo</div>
+          <div class="equip-slot">Nón</div>
+          <div class="equip-slot">Áo</div>
+          <div class="equip-slot">Găng tay</div>
+          <div class="equip-slot">Quần</div>
+          <div class="equip-slot">Giày</div>
+          <div class="equip-slot">Dây chuyền</div>
+          <div class="equip-slot">Hộ phù</div>
+          <div class="equip-slot">Nhẫn</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs">
+      <button class="tab active" data-screen="tu-luyen">Tu Luyện</button>
+      <button class="tab" data-screen="hanh-trang">Hành Trang</button>
+      <button class="tab" data-screen="dan-duoc">Đan Dược</button>
+      <button class="tab" data-screen="trang-bi">Trang Bị</button>
+    </nav>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
