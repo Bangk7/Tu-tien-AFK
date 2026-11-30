@@ -1,6 +1,6 @@
 /* ============================================
    game.js - Logic chính
-   Giai đoạn 7.1: Sửa lỗi âm thanh mobile & DOM trùng
+   Giai đoạn 8: Tích hợp Nhiệm vụ & Cốt truyện
    ============================================ */
 
 'use strict';
@@ -9,6 +9,10 @@
   try {
     if (typeof GAME_DATA === 'undefined' || !GAME_DATA.realms || !GAME_DATA.vatPham) {
       throw new Error("Không tìm thấy GAME_DATA. Hãy kiểm tra file data.js.");
+    }
+    
+    if (typeof QUESTS === 'undefined' || typeof CHAPTERS === 'undefined') {
+      throw new Error("Không tìm thấy QUESTS hoặc CHAPTERS. Hãy kiểm tra file data.js.");
     }
 
     if ('serviceWorker' in navigator) {
@@ -81,7 +85,13 @@
         quan: null, giay: null, day_chuyen: null, ho_phu: null, nhan: null
       },
       clickCount: 0,
-      lastSaveTime: Date.now()
+      lastSaveTime: Date.now(),
+      quests: {
+        active: [],
+        completed: [],
+        chapterHienTai: 1,
+        progress: {}
+      }
     };
 
     const SAVE_KEY = 'nguoi_luoi_tu_tien_save_v1';
@@ -140,6 +150,154 @@
       return count;
     }
 
+    // ============ LOGIC NHIỆM VỤ (GIAI ĐOẠN 8) ============
+    function hienThiThongBao(msg) {
+      if (dom.hint) {
+        dom.hint.textContent = msg;
+        dom.hint.style.color = "#ffd700";
+      }
+    }
+
+    function getCanhGioiIndex() {
+      return state.realmIndex;
+    }
+
+    function initQuestState() {
+      if (!state.quests) {
+        state.quests = { active: [], completed: [], chapterHienTai: 1, progress: {} };
+      }
+      capNhatQuestMoKhoa();
+    }
+
+    function kiemTraMoKhoaQuest(quest) {
+      if (state.quests.completed.includes(quest.id)) return false;
+      if (state.quests.active.includes(quest.id)) return false;
+      if (getCanhGioiIndex() < quest.require.canhGioi) return false;
+      if (quest.require.questTruoc && !state.quests.completed.includes(quest.require.questTruoc)) return false;
+      return true;
+    }
+
+    function capNhatQuestMoKhoa() {
+      QUESTS.forEach(q => {
+        if (kiemTraMoKhoaQuest(q)) {
+          state.quests.active.push(q.id);
+          if (state.quests.progress[q.id] === undefined) {
+            state.quests.progress[q.id] = 0;
+          }
+        }
+      });
+      const idx = getCanhGioiIndex();
+      let chuongMoi = 1;
+      CHAPTERS.forEach(ch => {
+        if (idx >= ch.canhGioiMoKhoa) chuongMoi = ch.id;
+      });
+      if (chuongMoi > state.quests.chapterHienTai) {
+        state.quests.chapterHienTai = chuongMoi;
+        hienThiThongBao("📖 Mở khóa Chương " + chuongMoi + ": " + CHAPTERS[chuongMoi-1].title);
+      }
+    }
+
+    function checkQuestProgress(type, amount) {
+      if (!state.quests) initQuestState();
+      amount = amount || 1;
+      let coThayDoi = false;
+
+      state.quests.active.forEach(qid => {
+        const q = QUESTS.find(x => x.id === qid);
+        if (!q || q.type !== type) return;
+
+        if (type === "linhThach" || type === "canhGioi") {
+          const giaTriHienTai = type === "linhThach" ? state.linhThach : getCanhGioiIndex();
+          if (giaTriHienTai > (state.quests.progress[qid] || 0)) {
+            state.quests.progress[qid] = giaTriHienTai;
+            coThayDoi = true;
+          }
+        } else {
+          state.quests.progress[qid] = (state.quests.progress[qid] || 0) + amount;
+          coThayDoi = true;
+        }
+      });
+
+      if (coThayDoi) {
+        renderQuestPanel();
+        saveGame();
+      }
+    }
+
+    function questDuDieuKien(qid) {
+      const q = QUESTS.find(x => x.id === qid);
+      if (!q) return false;
+      const tienDo = state.quests.progress[qid] || 0;
+      return tienDo >= q.target;
+    }
+
+    window.nhanThuongQuest = function(qid) {
+      const q = QUESTS.find(x => x.id === qid);
+      if (!q) return;
+      if (state.quests.completed.includes(qid)) return;
+      if (!questDuDieuKien(qid)) {
+        hienThiThongBao("Chưa hoàn thành nhiệm vụ!");
+        return;
+      }
+
+      if (q.reward.tuVi) state.tuVi += q.reward.tuVi;
+      if (q.reward.linhThach) state.linhThach += q.reward.linhThach;
+
+      state.quests.completed.push(qid);
+      state.quests.active = state.quests.active.filter(id => id !== qid);
+
+      capNhatQuestMoKhoa();
+      hienThiThongBao("Nhận thưởng: " + q.title + " thành công!");
+      
+      capNhatUI();
+      renderQuestPanel();
+      saveGame();
+    };
+
+    function renderQuestPanel() {
+      const panel = document.getElementById("quest-list");
+      if (!panel || !state.quests) return;
+
+      const ch = CHAPTERS.find(c => c.id === state.quests.chapterHienTai);
+      const headerEl = document.getElementById("quest-chapter-title");
+      if (headerEl && ch) headerEl.textContent = "Chương " + ch.id + ": " + ch.title;
+      
+      const descEl = document.getElementById("quest-chapter-desc");
+      if (descEl && ch) descEl.textContent = ch.moTa;
+
+      panel.innerHTML = "";
+
+      if (state.quests.active.length === 0) {
+        panel.innerHTML = '<p class="quest-empty">Không có nhiệm vụ đang mở.</p>';
+        return;
+      }
+
+      state.quests.active.forEach(qid => {
+        const q = QUESTS.find(x => x.id === qid);
+        if (!q) return;
+        const tienDo = state.quests.progress[qid] || 0;
+        const phanTram = Math.min(100, Math.floor((tienDo / q.target) * 100));
+        const duDieuKien = tienDo >= q.target;
+
+        const card = document.createElement("div");
+        card.className = "quest-card" + (duDieuKien ? " quest-ready" : "");
+        card.innerHTML =
+          '<div class="quest-title">' + q.title + '</div>' +
+          '<div class="quest-desc">' + q.desc + '</div>' +
+          '<div class="quest-progress-bar"><div class="quest-progress-fill" style="width:' + phanTram + '%"></div></div>' +
+          '<div class="quest-progress-text">' + Math.min(tienDo, q.target) + ' / ' + q.target + '</div>' +
+          '<div class="quest-reward">Thưởng: ' +
+            (q.reward.tuVi ? 'Tu Vi +' + q.reward.tuVi + ' ' : '') +
+            (q.reward.linhThach ? 'Linh Thạch +' + q.reward.linhThach : '') +
+          '</div>' +
+          (duDieuKien
+            ? '<button class="quest-claim-btn" onclick="nhanThuongQuest(\'' + q.id + '\')">Nhận Thưởng</button>'
+            : '<button class="quest-claim-btn" disabled>Chưa Hoàn Thành</button>');
+        panel.appendChild(card);
+      });
+    }
+    // ========================================================
+
     // ============ CẬP NHẬT GIAO DIỆN ============
     function capNhatUI() {
       const realm = GAME_DATA.realms[state.realmIndex];
@@ -160,6 +318,8 @@
       renderLuyenDan();
       renderDanDuoc();
       renderTrangBi();
+      
+      checkQuestProgress("linhThach", state.linhThach);
     }
 
     function renderHanhTrang() {
@@ -363,6 +523,9 @@
       else playSound('fail');
       dom.eventPopup.style.display = 'flex';
       capNhatUI();
+      
+      checkQuestProgress("suKien", 1);
+      
       saveGame();
     }
 
@@ -400,6 +563,9 @@
       playSound('success');
       dom.hint.textContent = "Đã dùng " + item.ten + "! +" + item.hieuUng + " Tu Vi";
       dom.hint.style.color = "#4ade80";
+      
+      checkQuestProgress("dungDan", 1);
+      
       capNhatUI();
       saveGame();
     }
@@ -453,6 +619,9 @@
           if (parsed.equipment) {
             state.equipment = parsed.equipment;
           }
+          if (parsed.quests) {
+            state.quests = parsed.quests;
+          }
           state.lastSaveTime = parsed.lastSaveTime || Date.now();
         } catch (e) {
           console.error("Lỗi đọc file save, tạo mới.", e);
@@ -504,6 +673,9 @@
           dom.hint.style.color = "#4ade80";
         }
       }
+      
+      checkQuestProgress("tuLuyen", 1);
+      
       capNhatUI();
       if (state.clickCount % 15 === 0) {
         kichHoatSuKien();
@@ -532,6 +704,10 @@
         }
         dom.hint.style.color = "#ffd700";
         playSound('success');
+        
+        checkQuestProgress("dotPha", 1);
+        checkQuestProgress("canhGioi", state.realmIndex);
+        
       } else {
         state.tuVi = state.tuVi * 0.5;
         dom.hint.textContent = "Đột phá thất bại, tẩu hỏa nhập ma! Mất 50% tu vi.";
@@ -579,13 +755,20 @@
         if (targetScreen) {
           targetScreen.classList.add('active');
         }
+        
+        if (target === 'nhiem-vu') {
+          renderQuestPanel();
+        }
       });
     });
 
     // ============ KHỞI TẠO ============
     loadGame();
+    initQuestState();
     tinhTuViOffline();
     capNhatUI();
+    renderQuestPanel();
+
     if (dom.popup.style.display !== 'flex') {
       dom.hint.textContent = "Sẵn sàng! Nhấn Tu Luyện để bắt đầu.";
     }
@@ -600,187 +783,3 @@
     console.error("Game khởi tạo thất bại:", globalError);
   }
 })();
-
-// ==================== GIAI ĐOẠN 8: LOGIC NHIỆM VỤ ====================
-
-// Khởi tạo state nhiệm vụ nếu chưa có (gọi trong hàm loadGame/initGame hiện có)
-function initQuestState() {
-  if (!state.quests) {
-    state.quests = {
-      active: [],
-      completed: [],
-      chapterHienTai: 1,
-      progress: {} // { questId: số lượng hiện tại }
-    };
-  }
-  // Kích hoạt các quest mở khóa ban đầu
-  capNhatQuestMoKhoa();
-}
-
-// Lấy chỉ số cảnh giới hiện tại (index trong mảng CANH_GIOI)
-function getCanhGioiIndex() {
-  return state.canhGioiIndex !== undefined ? state.canhGioiIndex : 0;
-}
-
-// Kiểm tra điều kiện mở khóa quest
-function kiemTraMoKhoaQuest(quest) {
-  if (state.quests.completed.includes(quest.id)) return false;
-  if (state.quests.active.includes(quest.id)) return false;
-  if (getCanhGioiIndex() < quest.require.canhGioi) return false;
-  if (quest.require.questTruoc && !state.quests.completed.includes(quest.require.questTruoc)) return false;
-  return true;
-}
-
-// Quét toàn bộ QUESTS, kích hoạt những quest đủ điều kiện
-function capNhatQuestMoKhoa() {
-  QUESTS.forEach(q => {
-    if (kiemTraMoKhoaQuest(q)) {
-      state.quests.active.push(q.id);
-      if (state.quests.progress[q.id] === undefined) {
-        state.quests.progress[q.id] = 0;
-      }
-    }
-  });
-  // Cập nhật chương hiện tại dựa trên cảnh giới
-  const idx = getCanhGioiIndex();
-  let chuongMoi = 1;
-  CHAPTERS.forEach(ch => {
-    if (idx >= ch.canhGioiMoKhoa) chuongMoi = ch.id;
-  });
-  if (chuongMoi > state.quests.chapterHienTai) {
-    state.quests.chapterHienTai = chuongMoi;
-    hienThiThongBaoChuong(chuongMoi);
-  }
-}
-
-// Hook tiến độ: gọi mỗi khi người chơi thực hiện hành động
-function checkQuestProgress(type, amount) {
-  if (!state.quests) initQuestState();
-  amount = amount || 1;
-  let coThayDoi = false;
-
-  state.quests.active.forEach(qid => {
-    const q = QUESTS.find(x => x.id === qid);
-    if (!q) return;
-    if (q.type !== type) return;
-
-    if (type === "linhThach" || type === "canhGioi") {
-      // Các loại này đo giá trị tuyệt đối, không cộng dồn
-      const giaTriHienTai = type === "linhThach" ? state.linhThach : getCanhGioiIndex();
-      if (giaTriHienTai > (state.quests.progress[qid] || 0)) {
-        state.quests.progress[qid] = giaTriHienTai;
-        coThayDoi = true;
-      }
-    } else {
-      // Các loại cộng dồn: tuLuyen, dotPha, dungDan, suKien
-      state.quests.progress[qid] = (state.quests.progress[qid] || 0) + amount;
-      coThayDoi = true;
-    }
-  });
-
-  if (coThayDoi) {
-    renderQuestPanel();
-    luuGame();
-  }
-}
-
-// Kiểm tra quest đã đủ điều kiện nhận thưởng chưa
-function questDuDieuKien(qid) {
-  const q = QUESTS.find(x => x.id === qid);
-  if (!q) return false;
-  const tienDo = state.quests.progress[qid] || 0;
-  return tienDo >= q.target;
-}
-
-// Nhận thưởng nhiệm vụ
-function nhanThuongQuest(qid) {
-  const q = QUESTS.find(x => x.id === qid);
-  if (!q) return;
-  if (state.quests.completed.includes(qid)) return;
-  if (!questDuDieuKien(qid)) {
-    hienThiThongBao("Chưa hoàn thành nhiệm vụ!");
-    return;
-  }
-
-  // Cộng thưởng
-  if (q.reward.tuVi) state.tuVi += q.reward.tuVi;
-  if (q.reward.linhThach) state.linhThach += q.reward.linhThach;
-
-  // Đánh dấu hoàn thành
-  state.quests.completed.push(qid);
-  state.quests.active = state.quests.active.filter(id => id !== qid);
-
-  // Mở khóa quest kế tiếp
-  capNhatQuestMoKhoa();
-
-  hienThiThongBao("Nhận thưởng: " + q.title + " thành công!");
-  capNhatUI();
-  renderQuestPanel();
-  luuGame();
-}
-
-// Hiển thị thông báo mở chương mới
-function hienThiThongBaoChuong(chuongId) {
-  const ch = CHAPTERS.find(c => c.id === chuongId);
-  if (!ch) return;
-  hienThiThongBao("📖 Mở khóa Chương " + ch.id + ": " + ch.title);
-}
-
-// Render danh sách nhiệm vụ ra UI
-function renderQuestPanel() {
-  const panel = document.getElementById("quest-list");
-  if (!panel || !state.quests) return;
-
-  // Hiển thị tiêu đề chương hiện tại
-  const ch = CHAPTERS.find(c => c.id === state.quests.chapterHienTai);
-  const headerEl = document.getElementById("quest-chapter-title");
-  if (headerEl && ch) {
-    headerEl.textContent = "Chương " + ch.id + ": " + ch.title;
-  }
-  const descEl = document.getElementById("quest-chapter-desc");
-  if (descEl && ch) {
-    descEl.textContent = ch.moTa;
-  }
-
-  panel.innerHTML = "";
-
-  if (state.quests.active.length === 0) {
-    panel.innerHTML = '<p class="quest-empty">Không có nhiệm vụ đang mở.</p>';
-    return;
-  }
-
-  state.quests.active.forEach(qid => {
-    const q = QUESTS.find(x => x.id === qid);
-    if (!q) return;
-    const tienDo = state.quests.progress[qid] || 0;
-    const phanTram = Math.min(100, Math.floor((tienDo / q.target) * 100));
-    const duDieuKien = tienDo >= q.target;
-
-    const card = document.createElement("div");
-    card.className = "quest-card" + (duDieuKien ? " quest-ready" : "");
-    card.innerHTML =
-      '<div class="quest-title">' + q.title + '</div>' +
-      '<div class="quest-desc">' + q.desc + '</div>' +
-      '<div class="quest-progress-bar"><div class="quest-progress-fill" style="width:' + phanTram + '%"></div></div>' +
-      '<div class="quest-progress-text">' + Math.min(tienDo, q.target) + ' / ' + q.target + '</div>' +
-      '<div class="quest-reward">Thưởng: ' +
-        (q.reward.tuVi ? 'Tu Vi +' + q.reward.tuVi + ' ' : '') +
-        (q.reward.linhThach ? 'Linh Thạch +' + q.reward.linhThach : '') +
-      '</div>' +
-      (duDieuKien
-        ? '<button class="quest-claim-btn" onclick="nhanThuongQuest(\'' + q.id + '\')">Nhận Thưởng</button>'
-        : '<button class="quest-claim-btn" disabled>Chưa Hoàn Thành</button>');
-    panel.appendChild(card);
-  });
-}
-
-// Chuyển tab panel (dùng chung cho mọi panel)
-function chuyenTab(targetId) {
-  document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
-  const target = document.getElementById(targetId);
-  if (target) target.classList.remove("hidden");
-  document.querySelectorAll(".tab-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.target === targetId);
-  });
-  if (targetId === "quest-panel") renderQuestPanel();
-}
