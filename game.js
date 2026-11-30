@@ -1,6 +1,6 @@
 /* ============================================
    game.js - Logic chính
-   Giai đoạn 7: Sự kiện ngẫu nhiên & Âm thanh
+   Giai đoạn 7.1: Sửa lỗi âm thanh mobile & DOM trùng
    ============================================ */
 
 'use strict';
@@ -20,48 +20,53 @@
       });
     }
 
-    // ============ ÂM THANH (WEB AUDIO API) ============
+    // ============ ÂM THANH (WEB AUDIO API - ĐÃ SỬA CHO MOBILE) ============
     let audioCtx = null;
-    function initAudio() {
+    
+    async function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        await audioCtx.resume(); // Bắt buộc await trên mobile
       }
     }
+
     function playSound(type) {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      
-      const now = audioCtx.currentTime;
-      
-      if (type === 'click') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, now);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      } else if (type === 'success') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      } else if (type === 'fail') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(300, now);
-        osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-        osc.start(now);
-        osc.stop(now + 0.3);
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'fail') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {
+        console.error("Lỗi phát âm thanh:", e);
       }
     }
 
@@ -77,7 +82,7 @@
         vu_khi: null, phap_bao: null, non: null, ao: null, gang_tay: null,
         quan: null, giay: null, day_chuyen: null, ho_phu: null, nhan: null
       },
-      clickCount: 0, // Đếm số lần bấm để kích hoạt sự kiện
+      clickCount: 0,
       lastSaveTime: Date.now()
     };
 
@@ -93,6 +98,7 @@
       danDuoc: document.getElementById('dan-duoc'),
       btnTuLuyen: document.getElementById('btn-tu-luyen'),
       btnDotPha: document.getElementById('btn-dot-pha'),
+      btnTestAudio: document.getElementById('btn-test-audio'),
       hint: document.getElementById('hint'),
       hanhTrangInfo: document.getElementById('hanh-trang-info'),
       itemList: document.getElementById('item-list'),
@@ -381,7 +387,6 @@
       let resultText = "";
       let resultClass = sk.loai === 'tot' ? 'text-tot' : 'text-xau';
 
-      // Áp dụng hiệu ứng
       if (sk.hieuUng.type === 'tuVi') {
         state.tuVi += sk.hieuUng.value;
         if (state.tuVi < 0) state.tuVi = 0;
@@ -392,17 +397,14 @@
         resultText = (sk.hieuUng.value > 0 ? "+" : "") + sk.hieuUng.value + " Linh Thạch";
       } else if (sk.hieuUng.type === 'item') {
         if (sk.hieuUng.value < 0) {
-          // Mất item
           if (state.items.length > 0) {
-            const lostItem = state.items.pop(); // Mất món cuối cùng
+            const lostItem = state.items.pop();
             resultText = "Mất: " + lostItem.ten;
           } else {
-            // Nếu không có đồ, phạt trừ tu vi
             state.tuVi = Math.max(0, state.tuVi - 200);
             resultText = "Không có đồ để mất. Bị trừ 200 Tu Vi!";
           }
         } else {
-          // Nhặt được item ngẫu nhiên
           const randIndex = Math.floor(Math.random() * GAME_DATA.vatPham.length);
           const newItem = JSON.parse(JSON.stringify(GAME_DATA.vatPham[randIndex]));
           if (state.items.length < getMaxHanhTrang()) {
@@ -503,7 +505,7 @@
       saveGame();
     }
 
-    // ============ HÀM LƯU / TẢI GAME ============
+    // ============ LƯU / TẢI ============
     function saveGame() {
       state.lastSaveTime = Date.now();
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -556,10 +558,10 @@
       saveGame();
     }
 
-    // ============ HÀM XỬ LÝ CHÍNH ============
-    function tuLuyen() {
-      // Khởi tạo âm thanh ở lần click đầu tiên
-      initAudio();
+    // ============ XỬ LÝ CHÍNH ============
+    async function tuLuyen() {
+      // Khởi tạo âm thanh (await để đảm bảo mobile mở khóa)
+      await initAudio();
       playSound('click');
 
       const baseTuVi = Math.floor(Math.random() * 11) + 10;
@@ -572,7 +574,6 @@
       dom.hint.textContent = "+" + luongTuVi + " tu vi";
       dom.hint.style.color = "#8a8aa0";
 
-      // Rơi vật phẩm (30%)
       if (Math.random() < 0.3) {
         const maxO = getMaxHanhTrang();
         if (state.items.length >= maxO) {
@@ -590,7 +591,6 @@
 
       capNhatUI();
 
-      // Kích hoạt sự kiện mỗi 15 clicks
       if (state.clickCount % 15 === 0) {
         kichHoatSuKien();
       }
@@ -642,6 +642,15 @@
     dom.btnCloseEvent.addEventListener('click', function() {
       dom.eventPopup.style.display = 'none';
     });
+
+    if (dom.btnTestAudio) {
+      dom.btnTestAudio.addEventListener('click', async function() {
+        await initAudio();
+        playSound('success');
+        dom.hint.textContent = "Âm thanh đã được kích hoạt!";
+        dom.hint.style.color = "#4ade80";
+      });
+    }
 
     setInterval(saveGame, 5000);
 
