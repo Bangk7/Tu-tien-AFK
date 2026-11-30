@@ -53,6 +53,10 @@
           <button id="btn-dot-pha" class="btn btn-secondary" disabled>Đột Phá</button>
         </div>
 
+        <div style="text-align: center; margin-top: 10px;">
+          <button id="btn-test-audio" class="btn-small btn-equip" style="width: 100%;">🔊 Kiểm tra âm thanh</button>
+        </div>
+
         <div class="hint" id="hint">Nhấn "Tu Luyện" để tích lũy tu vi</div>
       </section>
 
@@ -102,20 +106,16 @@
       </div>
     </div>
 
-    <!-- POPUP OFFLINE (Cũ) -->
-<div id="offline-popup" class="popup-overlay" style="display: none;">
-  <!-- ... giữ nguyên code cũ ... -->
-</div>
-<!-- BẮT ĐẦU THÊM MỚI: POPUP SỰ KIỆN -->
-<div id="event-popup" class="popup-overlay" style="display: none;">
-  <div class="popup-box" id="event-popup-box">
-    <h3 class="popup-title" id="event-title">Sự Kiện</h3>
-    <p class="popup-text" id="event-desc">Mô tả sự kiện...</p>
-    <p class="popup-reward" id="event-result" style="font-weight: bold;">Kết quả</p>
-    <button id="btn-close-event" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Xác Nhận</button>
-  </div>
-</div>
-<!-- KẾT THÚC THÊM MỚI -->
+    <!-- POPUP SỰ KIỆN -->
+    <div id="event-popup" class="popup-overlay" style="display: none;">
+      <div class="popup-box" id="event-popup-box">
+        <h3 class="popup-title" id="event-title">Sự Kiện</h3>
+        <p class="popup-text" id="event-desc">Mô tả sự kiện...</p>
+        <p class="popup-reward" id="event-result" style="font-weight: bold;">Kết quả</p>
+        <button id="btn-close-event" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Xác Nhận</button>
+      </div>
+    </div>
+
     <nav class="tabs">
       <button class="tab active" data-screen="tu-luyen">Tu Luyện</button>
       <button class="tab" data-screen="hanh-trang">Hành Trang</button>
